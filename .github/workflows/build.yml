@@ -16,10 +16,13 @@ jobs:
           sudo apt-get install -y git
           git --version
 
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
+      - name: Clone repo
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git clone --depth 1 --branch ${{ github.ref_name }} \
+            https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git .
+
       - name: Build wheel in maturin image
         run: |
           mkdir -p dist
