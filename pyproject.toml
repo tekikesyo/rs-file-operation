@@ -40,9 +40,9 @@ module-name = "rs_file_operation"
 features = ["pyo3/abi3-py311"]
 # Package type stubs (PEP 484) and the PEP 561 marker into the wheel root alongside the .so
 include = ["rs_file_operation.pyi", "py.typed"]
-exclude = [".github/**", ".gitignore", "*.yml", "*.yaml"]
 # Package only release files, avoiding internal material such as doc/test/scripts in the sdist
 exclude = [
+    ".github/**",
     "doc/**",
     "test/**",
     "scripts/**",
