@@ -1,0 +1,58 @@
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "rs-file-operation"
+version = "0.1.37"
+description = "High-performance file operations library (Rust): zip/tar extraction and creation, file copy, and batch MD5/SHA256 hashing"
+authors = [
+     { name = "tekikesyo", email = "tekikesyo@users.noreply.github.com" }
+]
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+license-files = ["LICENSE"]
+keywords = ["zip", "tar", "copy", "md5", "sha256", "rust", "pyo3"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Rust",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: POSIX :: Linux",
+    "Topic :: System :: Archiving :: Compression",
+    "Topic :: System :: Filesystems",
+]
+
+[project.urls]
+Homepage = "https://github.com/tekikesyo/rs-file-operation"
+Repository = "https://github.com/tekikesyo/rs-file-operation"
+Issues = "https://github.com/tekikesyo/rs-file-operation/issues"
+
+[tool.maturin]
+# Module name = [lib] name in Cargo.toml (rs_file_operation)
+module-name = "rs_file_operation"
+# Compatible with Python 3.11+, avoiding a separate build for each minor version
+features = ["pyo3/abi3-py311"]
+# Package type stubs (PEP 484) and the PEP 561 marker into the wheel root alongside the .so
+include = ["rs_file_operation.pyi", "py.typed"]
+exclude = [".github/**", ".gitignore", "*.yml", "*.yaml"]
+# Package only release files, avoiding internal material such as doc/test/scripts in the sdist
+exclude = [
+    "doc/**",
+    "test/**",
+    "scripts/**",
+    "build/**",
+    "bench_rsf_only/**",
+    "dist/**",
+    "dist-public/**",
+    "target/**",
+    "pypi.password",
+    "cao",
+    "rsf_bench_test.zip",
+    "*.zh-CN.*",
+]
