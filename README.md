@@ -1,93 +1,137 @@
 # rs-file-operation
 
-[中文文档](README.zh-CN.md)
+[![PyPI version](https://shields.io)](https://pypi.org)
+[![PyPI downloads](https://shields.io)](https://pypi.org)
+[![Python versions](https://shields.io)](https://pypi.org)
+[![GitHub stars](https://shields.io)](https://github.com)
+[![License](https://shields.io)](https://github.com)
+[![Built with Rust](https://shields.io)](https://rust-lang.org)
 
-High-performance file operations library implemented in Rust, exposed as the Python extension module `rs_file_operation` via PyO3.
+**Blazing-fast file and archive operations for Python, powered by Rust and PyO3.**
 
-Features:
-- Multi-threaded zip/tar/gzip extraction and creation
-- GBK/GB18030 filename support for Chinese archives
-- Zip-Slip / Tar-Slip path traversal protection
-- File copy, move, remove, directory walk and size calculation
-- Single-file and batch MD5/SHA256 hashing
+Up to **15.77x faster** than Python's standard library (`zipfile`, `tarfile`, `shutil`) on slow network filesystems (NAS) and multi-core CPUs — with built-in **GBK/GB18030 encoding support** and **Zip-Slip / Tar-Slip security protection**.
 
-## Installation
+---
+
+## ⚡ Why `rs-file-operation`?
+
+Python's built-in file and archive modules are single-threaded and bottlenecked by the GIL and sequential syscall overhead—especially painful when dealing with thousands of small files over network filesystems (NAS/NFS/SMB).
+
+`rs-file-operation` offloads heavy I/O and compression workloads to native multi-threaded Rust:
+
+* 🚀 **Multi-threaded Speed**: Parallel extraction, archiving, and directory copying that saturates multi-core CPUs and high-latency NAS I/O queues.
+* 🌏 **Seamless Chinese Encoding**: Native `GBK` / `GB18030` filename decoding for legacy Windows archives without garbled characters (`乱码`).
+* 🛡️ **Secure by Default**: Built-in **Zip-Slip** and **Tar-Slip** path traversal protection to prevent malicious archive exploits.
+* 📦 **Auto-Format Detection**: Automatically detects `gzip`, `bzip2`, `xz`, and `zstd` tarballs via magic bytes.
+* 🐍 **First-Class DX**: Zero runtime dependencies, pre-built `manylinux_2_28` wheels, and full `.pyi` type stubs for IDE autocompletion.
+
+---
+
+## 📊 Benchmark (Slow NAS)
+
+Tested on a high-latency network filesystem (NAS) with a **27.0 MB archive containing 3,789 small files** (69.3 MB extracted), comparing `rs-file-operation` (16 threads) against Python 3.11 standard library:
+
+| Operation | `rs-file-operation` | Python `stdlib` | Speedup |
+| :--- | :---: | :---: | :---: |
+| **Create `tar.gz`** (`tar_create` vs `tarfile.open w:gz`) | **1.197s** | 18.877s | **🚀 15.77x** |
+| **Copy directory** (`copy` vs `shutil.copytree`) | **7.887s** | 56.274s | **⚡ 7.14x** |
+| **Extract `tar`** (`tar_extract` vs `tarfile.extractall`) | **7.839s** | 38.346s | **⚡ 4.89x** |
+| **Extract `tar.gz`** (`tar_extract` vs `tarfile.extractall`) | **7.873s** | 37.534s | **⚡ 4.77x** |
+| **Create `zip`** (`zip_create` vs `zipfile.write`) | **1.883s** | 8.006s | **⚡ 4.25x** |
+| **Extract `zip`** (`zip_extract` vs `zipfile.extractall`) | **5.500s** | 22.855s | **⚡ 4.16x** |
+
+> **Honest Engineering Note:** Sub-second operations (`move_path`, `walk`, `dir_size`, single-file copy) show negligible speedup over Python's stdlib because they are strictly bound by filesystem metadata or single-disk I/O limits.
+
+---
+
+## 🔄 Drop-in Style Migration
+
+Replace slow standard library calls with clean, one-line functions:
+
+```python
+# ❌ Before: Python stdlib (~18.88s on NAS)
+import tarfile
+with tarfile.open("/data/out.tar.gz", "w:gz") as tar:
+    tar.add("/data/src")
+
+# ✅ After: rs-file-operation (~1.20s — 15.77x faster!)
+import rs_file_operation as rsf
+rsf.tar_create("/data/src", "/data/out.tar.gz")
+```
+
+---
+
+## 📦 Installation
 
 ```bash
 pip install rs-file-operation
 ```
 
-Requirements:
-- Python >= 3.11
-- Linux x86_64 (manylinux_2_28)
+**Requirements:**
+* Python `>= 3.11`
+* Linux `x86_64` (`manylinux_2_28` compatible)
 
-## Quick start
+---
+
+## 🚀 Quick Start
 
 ```python
 import rs_file_operation as rsf
 
-# Zip
+# 1. Zip Archives (with optional GBK encoding for Chinese filenames)
 n = rsf.zip_extract("/data/a.zip", "/data/out")
 n = rsf.zip_extract("/data/chinese.zip", "/data/out", encoding="gbk")
 n = rsf.zip_create("/data/src", "/data/out.zip", arc_prefix="myapp")
 
-# Tar (gzip/bzip2/xz/zstd auto-detected by magic bytes)
+# 2. Tar Archives (gzip / bzip2 / xz / zstd auto-detected by magic bytes)
 n = rsf.tar_extract("/data/a.tar.gz", "/data/out")
 n = rsf.tar_create("/data/src", "/data/out.tar.gz", format="pax")
 
-# Gzip
+# 3. Gzip Single-File Compression
 rsf.gzip_compress("/data/a.log", "/data/a.log.gz")
 rsf.gzip_decompress("/data/a.log.gz", "/data/a.log")
 
-# File operations
+# 4. High-Speed File Operations
 n = rsf.copy("/data/src", "/data/dest")
 rsf.move_path("/data/a", "/data/b")
 rsf.remove("/data/tmp")
 files = rsf.walk("/data/src")
 size = rsf.dir_size("/data/src")
 
-# Hashing
+# 5. Single & Batch Hashing
 md5 = rsf.file_md5("/data/a.bin")
 sha = rsf.file_sha256("/data/a.bin")
 results = rsf.batch_md5(["/data/a.bin", "/data/b.bin"])
 ```
 
-## API
+---
 
-- `zip_extract` / `zip_create`
-- `tar_extract` / `tar_create` (supports `format="pax" | "gnu" | "ustar"`, default `pax`)
-- `gzip_compress` / `gzip_decompress`
-- `copy` / `move_path` / `remove` / `walk` / `dir_size`
-- `file_md5` / `file_sha256` / `batch_md5` / `batch_sha256`
+## 📚 API Reference
 
-See `rs_file_operation.pyi` for full type signatures and docstrings.
+| Category | Functions | Notes |
+| :--- | :--- | :--- |
+| **Zip** | `zip_extract`, `zip_create` | Supports `encoding` (e.g., `"gbk"`, `"gb18030"`) & `arc_prefix` |
+| **Tar** | `tar_extract`, `tar_create` | `format="pax" \| "gnu" \| "ustar"` (default `"pax"`), auto-detects compression |
+| **Gzip** | `gzip_compress`, `gzip_decompress` | Multi-threaded compression support |
+| **File Ops** | `copy`, `move_path`, `remove`, `walk`, `dir_size` | Recursive directory operations |
+| **Hashing** | `file_md5`, `file_sha256`, `batch_md5`, `batch_sha256` | Parallel batch hashing |
 
-## Build from source
+> 💡 Full type signatures and detailed docstrings are included in [`rs_file_operation.pyi`](./rs_file_operation.pyi).
+
+---
+
+## 🛠️ Build from Source
+
+Requires Rust toolchain and [`maturin`](https://github.com):
 
 ```bash
 maturin build --release
 ```
 
-For a glibc 2.28-compatible wheel, build inside a `manylinux_2_28` container with Python 3.11 and maturin.
+To build a `glibc 2.28`-compatible wheel for enterprise Linux distributions, run the build inside a `manylinux_2_28` container with Python 3.11 and `maturin`.
 
-## Performance on slow NAS
+---
 
-Benchmark on a slow NAS (network filesystem): 27.0 MB zip, 3789 files / 69.3 MB extracted, 16 threads for rsf vs single-threaded Python standard library.
+## 📄 License
 
-| Scenario | rsf | Python stdlib | Speedup |
-|---|---:|---:|---:|
-| Extract zip (`zip_extract` / `zipfile.extractall`) | 5.500s | 22.855s | **4.16x** |
-| Copy directory (`copy` / `shutil.copytree`) | 7.887s | 56.274s | **7.14x** |
-| Create zip (`zip_create` / `zipfile.write`) | 1.883s | 8.006s | **4.25x** |
-| Extract tar (`tar_extract` / `tarfile.extractall`) | 7.839s | 38.346s | **4.89x** |
-| Create tar.gz (`tar_create` / `tarfile.open w:gz`) | 1.197s | 18.877s | **15.77x** |
-| Extract tar.gz (`tar_extract` / `tarfile.extractall`) | 7.873s | 37.534s | **4.77x** |
-
-Summary:
-- Extraction, directory copy, and archive creation are 3.6x–7.1x faster; directory copy shows the largest gain (7.14x).
-- Creating tar.gz is the standout: 1.197s vs 18.877s (**15.77x**) thanks to multi-threaded gzip.
-- Sub-second operations (move, walk, directory size, single-file copy) show no advantage; they are limited by filesystem metadata or disk IO.
-
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
+Licensed under the [Apache-2.0 License](./LICENSE).
