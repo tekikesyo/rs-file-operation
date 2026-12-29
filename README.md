@@ -1,11 +1,12 @@
 # rs-file-operation
 
-[![PyPI version](https://shields.io)](https://pypi.org)
-[![PyPI downloads](https://shields.io)](https://pypi.org)
-[![Python versions](https://shields.io)](https://pypi.org)
-[![GitHub stars](https://shields.io)](https://github.com)
-[![License](https://shields.io)](https://github.com)
-[![Built with Rust](https://shields.io)](https://rust-lang.org)
+[![PyPI version](https://shields.io/pypi/v/rs-file-operation.svg)](https://pypi.org/project/rs-file-operation/)
+[![PyPI downloads](https://shields.io/pypi/dm/rs-file-operation.svg)](https://pypi.org/project/rs-file-operation/)
+[![Python versions](https://shields.io/pypi/pyversions/rs-file-operation.svg)](https://pypi.org/project/rs-file-operation/)
+[![GitHub stars](https://shields.io/github/stars/tekikesyo/rs-file-operation.svg)](https://github.com/tekikesyo/rs-file-operation/stargazers)
+[![License](https://shields.io/github/license/tekikesyo/rs-file-operation.svg)](https://github.com/tekikesyo/rs-file-operation/blob/main/LICENSE)
+[![Built with Rust](https://shields.io/badge/Built%20with-Rust-orange?logo=rust)](https://www.rust-lang.org/)
+
 
 **Blazing-fast file and archive operations for Python, powered by Rust and PyO3.**
 
