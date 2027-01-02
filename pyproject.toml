@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "rs-file-operation"
-version = "0.1.37"
+dynamic = ["version"]
 description = "High-performance file operations library (Rust): zip/tar extraction and creation, file copy, and batch MD5/SHA256 hashing"
 authors = [
      { name = "tekikesyo", email = "tekikesyo@users.noreply.github.com" }
