@@ -2,6 +2,11 @@ name: Build wheel (reusable)
 
 on:
   workflow_call:
+    inputs:
+      version:
+        description: "Package version (e.g. 0.0.1)"
+        required: false
+        type: string
     outputs:
       wheel-name:
         description: "Built wheel filename"
@@ -18,13 +23,25 @@ jobs:
           sudo add-apt-repository -y ppa:git-core/ppa
           sudo apt-get update
           sudo apt-get install -y git
-          git --version
+
       - name: Clone repo
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git clone --depth 1 --branch ${{ github.ref_name }} \
-            https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git .
+            https://x-access-token:${GH_TOKEN}@https://github.com{{ github.repository }}.git .
+
+      # 【新增】如果传入了版本号，自动去掉开头的 'v' 并写入 Cargo.toml 和 pyproject.toml
+      - name: Set package version
+        if: ${{ inputs.version != '' }}
+        run: |
+          CLEAN_VER="${{ inputs.version }}"
+          CLEAN_VER="${CLEAN_VER#v}"
+          echo "Setting version to $CLEAN_VER"
+          sed -i "s/^version = \".*\"/version = \"$CLEAN_VER\"/" Cargo.toml
+          if [ -f pyproject.toml ]; then
+            sed -i "s/^version = \".*\"/version = \"$CLEAN_VER\"/" pyproject.toml
+          fi
 
       - name: Build wheel in maturin image
         run: |
