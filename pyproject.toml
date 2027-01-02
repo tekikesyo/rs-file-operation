@@ -4,16 +4,17 @@ build-backend = "maturin"
 
 [project]
 name = "rs-file-operation"
-dynamic = ["version"]
-description = "High-performance file operations library (Rust): zip/tar extraction and creation, file copy, and batch MD5/SHA256 hashing"
-authors = [
-     { name = "tekikesyo", email = "tekikesyo@users.noreply.github.com" }
+dynamic = [
+    "version",
+    "description",
+    "readme",
+    "urls",       # 自动读取 Cargo.toml 中的 repository / homepage / documentation
+    "authors",
+    "license",
+    "keywords",
 ]
-readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "Apache-2.0" }
 license-files = ["LICENSE"]
-keywords = ["zip", "tar", "copy", "md5", "sha256", "rust", "pyo3"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",

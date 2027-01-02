@@ -8,6 +8,7 @@ license = "Apache-2.0"
 repository = "https://github.com/tekikesyo/rs-file-operation"
 keywords = ["zip", "tar", "gzip", "file", "multithread", "pyo3"]
 categories = ["compression", "filesystem"]
+readme = "README.md"
 
 [lib]
 name = "rs_file_operation"
