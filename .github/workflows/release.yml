@@ -40,14 +40,14 @@ jobs:
           name: wheels
           path: dist/
 
-      # 选项 A：发布到 TestPyPI 测试验证
+      # 选项 A：发布到 TestPyPI 测试验证（注意末尾的 /legacy/）
       - name: Publish to TestPyPI
         if: ${{ inputs.target == 'testpypi' }}
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
-          repository-url: https://pypi.org
+          repository-url: https://test.pypi.org/legacy/
 
-      # 选项 B：发布到正式 PyPI
+      # 选项 B：发布到正式 PyPI（不写 repository-url 即默认发往正式库）
       - name: Publish to PyPI
         if: ${{ inputs.target == 'pypi' }}
         uses: pypa/gh-action-pypi-publish@release/v1
