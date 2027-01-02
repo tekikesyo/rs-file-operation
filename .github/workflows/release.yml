@@ -1,20 +1,38 @@
-name: Release
+name: Manual Release to PyPI
 
 on:
-  push:
-    tags:
-      - "v*"
-  workflow_dispatch:
+  workflow_dispatch: # 仅支持在 GitHub 网页端手动点击触发
+    inputs:
+      target:
+        description: "选择发布目标仓库"
+        required: true
+        default: "testpypi"
+        type: choice
+        options:
+          - testpypi
+          - pypi
+      create_gh_release:
+        description: "是否同时创建 GitHub Release？"
+        required: true
+        default: true
+        type: boolean
+      tag_name:
+        description: "Release 标签名 (例如 v0.1.0，仅在勾选上方创建 Release 时必填)"
+        required: false
+        type: string
 
 jobs:
+  # 第一步：调用你现有的复用工作流编译 wheel
   build:
     uses: ./.github/workflows/_build-wheel.yml
 
+  # 第二步：手动控制发布去向
   release:
     needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # OIDC 免密发布必备权限
     steps:
       - name: Download wheel artifact
         uses: actions/download-artifact@v4
@@ -22,8 +40,23 @@ jobs:
           name: wheels
           path: dist/
 
-      - name: Create Release and upload wheel
+      # 选项 A：发布到 TestPyPI 测试验证
+      - name: Publish to TestPyPI
+        if: ${{ inputs.target == 'testpypi' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: https://pypi.org
+
+      # 选项 B：发布到正式 PyPI
+      - name: Publish to PyPI
+        if: ${{ inputs.target == 'pypi' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+      # 选项 C：按需创建 GitHub Release
+      - name: Create GitHub Release
+        if: ${{ inputs.create_gh_release && inputs.tag_name != '' }}
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ inputs.tag_name }}
           files: dist/*.whl
           generate_release_notes: true
