@@ -4,17 +4,15 @@ build-backend = "maturin"
 
 [project]
 name = "rs-file-operation"
+requires-python = ">=3.11"
 dynamic = [
     "version",
     "description",
     "readme",
-    "urls",       # 自动读取 Cargo.toml 中的 repository / homepage / documentation
     "authors",
     "license",
     "keywords",
 ]
-requires-python = ">=3.11"
-license-files = ["LICENSE"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python :: 3",
@@ -29,19 +27,16 @@ classifiers = [
     "Topic :: System :: Filesystems",
 ]
 
+# 保留此区块以在 PyPI 侧边栏额外显示 Issues 入口（注意：因此上面 dynamic 中已移除 "urls"）
 [project.urls]
 Homepage = "https://github.com/tekikesyo/rs-file-operation"
 Repository = "https://github.com/tekikesyo/rs-file-operation"
 Issues = "https://github.com/tekikesyo/rs-file-operation/issues"
 
 [tool.maturin]
-# Module name = [lib] name in Cargo.toml (rs_file_operation)
 module-name = "rs_file_operation"
-# Compatible with Python 3.11+, avoiding a separate build for each minor version
 features = ["pyo3/abi3-py311"]
-# Package type stubs (PEP 484) and the PEP 561 marker into the wheel root alongside the .so
 include = ["rs_file_operation.pyi", "py.typed"]
-# Package only release files, avoiding internal material such as doc/test/scripts in the sdist
 exclude = [
     ".github/**",
     "doc/**",
@@ -52,8 +47,6 @@ exclude = [
     "dist/**",
     "dist-public/**",
     "target/**",
-    "pypi.password",
-    "cao",
     "rsf_bench_test.zip",
     "*.zh-CN.*",
 ]
